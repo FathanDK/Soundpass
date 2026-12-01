@@ -28,13 +28,23 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     headers,
   });
 
+  const contentType = response.headers.get('content-type') || '';
+
   if (!response.ok) {
     let errorMsg = 'Terjadi kesalahan sistem.';
-    try {
-      const data = await response.json();
-      errorMsg = data.error || errorMsg;
-    } catch {}
+    if (contentType.includes('application/json')) {
+      try {
+        const data = await response.json();
+        errorMsg = data.error || errorMsg;
+      } catch {}
+    } else if (response.status === 404 || contentType.includes('text/html')) {
+      errorMsg = 'Layanan API server tidak ditemukan (404). Pastikan backend /api dan Environment Variables di hosting sudah aktif.';
+    }
     throw new Error(errorMsg);
+  }
+
+  if (!contentType.includes('application/json')) {
+    throw new Error('Server API merespons bukan dalam format JSON. Pastikan routing /api/* di Vercel mengarah ke backend.');
   }
 
   return response.json();

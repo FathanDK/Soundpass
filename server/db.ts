@@ -1,10 +1,15 @@
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import bcrypt from 'bcryptjs';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { User, Concert, ConcertCategory, TicketOrder, CheckInLog } from './types.js';
 
-const DB_FILE_PATH = path.resolve(process.cwd(), 'database', 'data.json');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const BUNDLED_DB_FILE_PATH = path.resolve(process.cwd(), 'database', 'data.json');
+const DB_FILE_PATH = IS_VERCEL
+  ? path.join(os.tmpdir(), 'soundpass', 'data.json')
+  : BUNDLED_DB_FILE_PATH;
 
 // Persistent Concert E-Ticket Database Store (Supabase PostgreSQL + Local JSON mirror)
 class ConcertDatabaseStore {
@@ -29,6 +34,9 @@ class ConcertDatabaseStore {
   private knownOrderIds = new Set<string>();
   private knownCheckInIds = new Set<string>();
   private syncQueue: Promise<boolean> = Promise.resolve(true);
+  private initPromise: Promise<void> | null = null;
+  private lastRemotePullAt: number = 0;
+  private refreshPromise: Promise<void> | null = null;
 
   constructor() {
     this.ensureDirectoryExists();
@@ -59,6 +67,30 @@ class ConcertDatabaseStore {
     }
   }
 
+  async ensureInitialized(): Promise<void> {
+    if (!this.initPromise) {
+      this.initPromise = this.init().catch(err => {
+        this.initPromise = null;
+        throw err;
+      });
+    }
+    await this.initPromise;
+
+    if (IS_VERCEL && this.supabase && this.supabaseEnabled && Date.now() - this.lastRemotePullAt > 2000) {
+      if (!this.refreshPromise) {
+        this.refreshPromise = (async () => {
+          try {
+            await this.syncQueue;
+            await this.pullFromSupabase(false);
+          } finally {
+            this.refreshPromise = null;
+          }
+        })();
+      }
+      await this.refreshPromise;
+    }
+  }
+
   async init(): Promise<void> {
     if (!this.supabase) {
       this.initSupabaseClient();
@@ -67,6 +99,12 @@ class ConcertDatabaseStore {
       console.log('[DB] Running with local JSON persistence (Supabase secrets not set).');
       return;
     }
+
+    await this.pullFromSupabase(true);
+  }
+
+  private async pullFromSupabase(allowInitialSeedSync: boolean): Promise<void> {
+    if (!this.supabase) return;
 
     try {
       const [usersRes, concertsRes, catsRes, ordersRes, checkInsRes] = await Promise.all([
@@ -93,6 +131,7 @@ class ConcertDatabaseStore {
 
       this.supabaseEnabled = true;
       this.supabaseError = null;
+      this.lastRemotePullAt = Date.now();
 
       const remoteUsers = (usersRes.data || []).map(this.mapUserFromRow);
       const remoteCats = (catsRes.data || []).map(this.mapCategoryFromRow);
@@ -115,11 +154,14 @@ class ConcertDatabaseStore {
       this.knownOrderIds = new Set(remoteOrders.map(o => o.id));
       this.knownCheckInIds = new Set(remoteCheckIns.map(c => c.id));
 
+      let needsSync = false;
+
       // Seed default users into Supabase if users table is empty
       if (remoteUsers.length === 0) {
         if (this.users.length === 0) {
           this.seedDefaultUsers();
         }
+        needsSync = true;
         console.log('[Supabase] Users table is empty, seeding default SoundPass accounts...');
       } else {
         // Merge any local users not yet in Supabase (by id or email) so no local accounts are lost
@@ -130,6 +172,7 @@ class ConcertDatabaseStore {
           );
           if (!existsInRemote) {
             mergedUsers.push(localUser);
+            needsSync = true;
           }
         }
         this.users = mergedUsers;
@@ -137,6 +180,7 @@ class ConcertDatabaseStore {
 
       // If Supabase concerts table is empty but local disk already has user-created concerts, push them up
       if (remoteConcerts.length === 0 && this.concerts.length > 0) {
+        needsSync = true;
         console.log(`[Supabase] Migrating ${this.concerts.length} local concert(s) to Supabase...`);
       } else {
         this.concerts = remoteConcerts.filter(c => !this.deletedConcertIds.includes(c.id));
@@ -144,9 +188,15 @@ class ConcertDatabaseStore {
         this.checkIns = remoteCheckIns;
       }
 
-      this.repairAndDeduplicateConcertCategories();
+      const categoriesRepaired = this.repairAndDeduplicateConcertCategories();
+      if (categoriesRepaired) {
+        needsSync = true;
+      }
+
       this.saveToFile();
-      await this.syncToSupabaseNow();
+      if (allowInitialSeedSync || needsSync) {
+        await this.syncToSupabaseNow();
+      }
       console.log(
         `[Supabase] Connected! Loaded ${this.users.length} users, ${this.concerts.length} concerts, ${this.orders.length} orders.`
       );
@@ -664,8 +714,14 @@ class ConcertDatabaseStore {
 
   loadFromFile() {
     try {
-      if (fs.existsSync(this.filePath)) {
-        const raw = fs.readFileSync(this.filePath, 'utf-8');
+      const sourcePath = fs.existsSync(this.filePath)
+        ? this.filePath
+        : IS_VERCEL && fs.existsSync(BUNDLED_DB_FILE_PATH)
+          ? BUNDLED_DB_FILE_PATH
+          : null;
+
+      if (sourcePath) {
+        const raw = fs.readFileSync(sourcePath, 'utf-8');
         if (raw.trim()) {
           const parsed = JSON.parse(raw);
           if (parsed && (Array.isArray(parsed.concerts) || parsed.version || parsed.system)) {
@@ -684,7 +740,7 @@ class ConcertDatabaseStore {
             if (this.repairAndDeduplicateConcertCategories()) {
               this.saveToFile();
             }
-            console.log(`[DB] Loaded local cache from ${this.filePath}. Concerts: ${this.concerts.length}`);
+            console.log(`[DB] Loaded local cache from ${sourcePath}. Concerts: ${this.concerts.length}`);
             return;
           }
         }
@@ -790,7 +846,7 @@ class ConcertDatabaseStore {
     }
     if (this.supabase) {
       const supaOk = await this.syncToSupabaseNow();
-      return fileOk && supaOk;
+      return IS_VERCEL ? supaOk : fileOk && supaOk;
     }
     return fileOk;
   }

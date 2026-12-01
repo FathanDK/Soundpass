@@ -4,6 +4,10 @@ import jwt from 'jsonwebtoken';
 import { User, UserRole } from './types.js';
 import { db } from './db.js';
 
+if (process.env.VERCEL && !process.env.JWT_SECRET) {
+  console.warn('[Auth] JWT_SECRET is not set in Vercel Environment Variables; tokens will not verify across serverless instances.');
+}
+
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 const JWT_EXPIRES_IN = '7d';
 
@@ -24,7 +28,7 @@ export function generateToken(user: User): string {
   );
 }
 
-export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction): void {
+export async function authMiddleware(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     res.status(401).json({ error: 'Akses ditolak. Token otentikasi tidak ditemukan.' });
@@ -34,7 +38,11 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
   const token = authHeader.split(' ')[1];
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as { id: string; email: string; role: UserRole };
-    const user = db.users.find(u => u.id === decoded.id && u.isActive);
+    let user = db.users.find(u => u.id === decoded.id && u.isActive);
+    if (!user) {
+      await db.refreshUsersFromSupabase();
+      user = db.users.find(u => u.id === decoded.id && u.isActive);
+    }
     if (!user) {
       res.status(401).json({ error: 'Pengguna tidak ditemukan atau akun dinonaktifkan.' });
       return;

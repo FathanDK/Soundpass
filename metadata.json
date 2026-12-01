@@ -1,0 +1,6 @@
+{
+  "name": "SoundPass - Concert E-Ticket Vendor",
+  "description": "Platform resmi pembelian tiket konser musik online, pemilihan kategori & nomor kursi interaktif (Seat Map), validasi QR Code gate scanner, dan manajemen promotor.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

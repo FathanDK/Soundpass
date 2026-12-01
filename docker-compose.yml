@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # PostgreSQL NeonDB Local Development Container
+  postgres:
+    image: postgres:16-alpine
+    container_name: school_event_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: school_events_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d school_events_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Golang REST API Service (Alternative backend architecture)
+  backend-golang:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: school_event_golang_api
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      DATABASE_URL: postgres://postgres:password123@postgres:5432/school_events_db?sslmode=disable
+      JWT_SECRET: sekolah-event-mgmt-secret-jwt-key-2026
+    ports:
+      - "8080:8080"
+
+  # Frontend / Web Application
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: school_event_web
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:

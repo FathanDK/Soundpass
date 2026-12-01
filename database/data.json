@@ -1,0 +1,164 @@
+{
+  "version": "2.0.0",
+  "system": "SoundPass Concert E-Ticket Platform",
+  "initialized": true,
+  "lastSavedAt": "2026-10-21T06:22:30.553Z",
+  "deletedConcertIds": [
+    "cct-1",
+    "cct-2",
+    "cct-3"
+  ],
+  "users": [
+    {
+      "id": "usr-admin-1",
+      "name": "SoundPass Master Admin",
+      "email": "admin@soundpass.id",
+      "role": "ADMIN",
+      "phone": "081299887766",
+      "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150",
+      "passwordHash": "$2b$10$y.AieVEKHroXb03wmMIme.6vYV/eUC.iPii1FM9cGOlcjYyduphiy",
+      "isActive": true,
+      "createdAt": "2026-01-01T08:00:00Z",
+      "updatedAt": "2026-01-01T08:00:00Z"
+    },
+    {
+      "id": "usr-promoter-1",
+      "name": "Live Nation & SoundVerse Asia",
+      "email": "promoter@soundpass.id",
+      "role": "PROMOTER",
+      "phone": "081388776655",
+      "avatar": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150",
+      "passwordHash": "$2b$10$r0FvFjVc19ybt6WkIaxGQu0tqeug9Dtji17eKo0Yp4wqmG9k7URby",
+      "isActive": true,
+      "createdAt": "2026-01-10T09:00:00Z",
+      "updatedAt": "2026-01-10T09:00:00Z"
+    },
+    {
+      "id": "usr-buyer-1",
+      "name": "Ananda Pratama",
+      "email": "buyer@soundpass.id",
+      "nik": "3174092801990001",
+      "role": "BUYER",
+      "phone": "085711223344",
+      "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150",
+      "passwordHash": "$2b$10$pYuXcNcTWN4ogKmJrnygKO4/gQhGXzvcSJuK21F8zdj5PnKVP6h2S",
+      "isActive": true,
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  ],
+  "concerts": [
+    {
+      "id": "cct-1792563153635",
+      "title": "The Weeknd Jakarta",
+      "artist": "The Weeknd",
+      "tourName": "The Weeknd Jakarta",
+      "genre": "Pop & R&B",
+      "venue": "Jakarta International Stadium",
+      "city": "Jakarta Utara",
+      "date": "2026-11-20",
+      "doorsOpenTime": "16:00",
+      "showTime": "18:59",
+      "posterUrl": "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80",
+      "bannerUrl": "https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?auto=format&fit=crop&w=1200&q=80",
+      "seatingPlanUrl": "/src/assets/images/concert_seating_layout_1790731004508.jpg",
+      "status": "PRESALE",
+      "promoter": "SoundPass Master Admin",
+      "promoterId": "usr-admin-1",
+      "ageLimit": "Semua Umur",
+      "description": "Pengalaman konser musik spektakuler dengan tata visual dan audio panggung kelas dunia.",
+      "terms": "1. Tiket tidak dapat di-refund kecuali konser dibatalkan promotor.\n2. Wajib membawa kartu identitas asli (KTP/Paspor) saat memasuki gate venue.",
+      "categories": [
+        {
+          "id": "cat-vvip",
+          "name": "VVIP Soundcheck Experience",
+          "tier": "VVIP",
+          "price": 7200000,
+          "color": "#ad1100",
+          "type": "SEATED",
+          "quota": 500,
+          "availableSeats": 500,
+          "gate": "Gate 1 VIP",
+          "benefits": [
+            "Akses Soundcheck",
+            "Holographic Lanyard Pass",
+            "Kursi Terdepan"
+          ],
+          "rowPrefix": "A,B",
+          "seatsPerRow": 16
+        },
+        {
+          "id": "cat-1",
+          "name": "CAT 1",
+          "tier": "VIP",
+          "price": 5600000,
+          "color": "#0a00cc",
+          "type": "STANDING",
+          "quota": 1000,
+          "availableSeats": 1000,
+          "gate": "Gate 2 VIP",
+          "benefits": [
+            "Kursi Bernomor Central Floor",
+            "Souvenir Pass"
+          ],
+          "rowPrefix": "C,D,E",
+          "seatsPerRow": 16
+        },
+        {
+          "id": "cat-2",
+          "name": "CAT 2",
+          "tier": "FESTIVAL",
+          "price": 3200000,
+          "color": "#becc00",
+          "type": "STANDING",
+          "quota": 1200,
+          "availableSeats": 1200,
+          "gate": "Gate 3 Festival",
+          "benefits": [
+            "Akses Festival Standing",
+            "Nomor Antrean Queue"
+          ]
+        },
+        {
+          "id": "cat-1792563061058",
+          "name": "CAT 3",
+          "tier": "TRIBUNE",
+          "price": 2800000,
+          "color": "#01b216",
+          "type": "SEATED",
+          "quota": 1500,
+          "availableSeats": 1500,
+          "gate": "Gate 4 Tribune",
+          "benefits": [
+            "Tempat Duduk Tribune Atas"
+          ],
+          "rowPrefix": "F,G,H",
+          "seatsPerRow": 20
+        },
+        {
+          "id": "cat-1792563062991",
+          "name": "CAT 4",
+          "tier": "TRIBUNE",
+          "price": 1500000,
+          "color": "#c50291",
+          "type": "SEATED",
+          "quota": 2000,
+          "availableSeats": 2000,
+          "gate": "Gate 4 Tribune",
+          "benefits": [
+            "Tempat Duduk Tribune Atas"
+          ],
+          "rowPrefix": "F,G,H",
+          "seatsPerRow": 20
+        }
+      ],
+      "bookedSeats": [],
+      "totalQuota": 6200,
+      "totalSold": 0,
+      "createdAt": "2026-10-21T06:12:33.635Z",
+      "updatedAt": "2026-10-21T06:12:33.635Z"
+    }
+  ],
+  "orders": [],
+  "checkIns": []
+}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="sp-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="55%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#4338CA" />
+    </linearGradient>
+    <linearGradient id="sp-shine" x1="12" y1="8" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#sp-bg)" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#sp-shine)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5" />
+  <!-- Concert Ticket Silhouette -->
+  <path
+    d="M15 22C15 19.7909 16.7909 18 19 18H45C47.2091 18 49 19.7909 49 22V26.7C46.9 27.1 45.3 28.9 45.3 32C45.3 35.1 46.9 36.9 49 37.3V42C49 44.2091 47.2091 46 45 46H19C16.7909 46 15 44.2091 15 42V37.3C17.1 36.9 18.7 35.1 18.7 32C18.7 28.9 17.1 27.1 15 26.7V22Z"
+    fill="#FFFFFF"
+  />
+  <!-- Soundwave Equalizer Bars inside Ticket -->
+  <rect x="24" y="29" width="3" height="6" rx="1.5" fill="#2563EB" />
+  <rect x="29.5" y="24.5" width="3" height="15" rx="1.5" fill="#2563EB" />
+  <rect x="35" y="27" width="3" height="10" rx="1.5" fill="#2563EB" />
+  <rect x="40.5" y="30" width="2.5" height="4" rx="1.25" fill="#4338CA" />
+</svg>
